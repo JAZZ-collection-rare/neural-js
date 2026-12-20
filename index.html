@@ -3,9 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>16x16 machine</title>
+    <link rel="stylesheet" href="style/style.css"/>
 </head>
 <body>
+    <div id="screen"></div>
+    <div id="set">
+        <div id="colour_picker">
+            <button class="colour white" onclick="pick_colour(0)"></button>
+            <button class="colour black" onclick="pick_colour(1)"></button>
+            <button class="colour red" onclick="pick_colour(2)"></button>
+            <button class="colour brown" onclick="pick_colour(3)"></button>
+            <button class="colour green" onclick="pick_colour(4)"></button>
+            <button class="colour blue" onclick="pick_colour(5)"></button>
+        </div>
+        <div id="choose">
+            <button onclick="clear_screen()">clear</button>
+            <button onclick="chek()">chek</button>
+            <input id="screen_name_id" type="text"/>
+            <button onclick="learn()">learn</button>
+        </div>
+    </div>
+    <script src="../../../../jazz collection rare/libraries/jq.js"></script>
     <script src="script/script.js"></script>
 </body>
 </html>

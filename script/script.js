@@ -1,110 +1,186 @@
 
-function sigmoid(x) {
-    return 1 / (1 + Math.exp(-x));
+class NeuralNetwork {
+
+    constructor(layers, learningRate = 0.5) {
+
+        this.layers = layers;
+        this.learningRate = learningRate;
+
+        this.weights = [];
+        this.biases = [];
+
+        // Initialize weights and biases
+        for (let l = 1; l < layers.length; l++) {
+
+            let layerWeights = [];
+            let layerBiases = [];
+
+            for (let j = 0; j < layers[l]; j++) {
+
+                let neuronWeights = [];
+
+                for (let i = 0; i < layers[l - 1]; i++) {
+                    neuronWeights.push(Math.random() * 2 - 1);
+                }
+
+                layerWeights.push(neuronWeights);
+                layerBiases.push(Math.random() * 2 - 1);
+            }
+
+            this.weights.push(layerWeights);
+            this.biases.push(layerBiases);
+        }
+    }
+
+    // Activation function
+    sigmoid(x) {
+        return 1 / (1 + Math.exp(-x));
+    }
+
+    // Derivative of sigmoid
+    sigmoidDerivative(x) {
+        return x * (1 - x);
+    }
+
+    // Forward propagation
+    forward(input) {
+
+        let activations = [input];
+
+        for (let l = 0; l < this.weights.length; l++) {
+
+            let currentLayer = [];
+
+            for (let j = 0; j < this.weights[l].length; j++) {
+
+                let sum = this.biases[l][j];
+
+                for (let i = 0; i < activations[l].length; i++) {
+                    sum += activations[l][i] * this.weights[l][j][i];
+                }
+
+                currentLayer.push(this.sigmoid(sum));
+            }
+
+            activations.push(currentLayer);
+        }
+
+        return activations;
+    }
+
+    // Backpropagation and weight updates
+    train(input, target) {
+
+        let activations = this.forward(input);
+
+        let deltas = [];
+
+        let last = this.weights.length - 1;
+
+        // Calculate output layer delta
+        deltas[last] = [];
+
+        for (let j = 0; j < this.layers[last + 1]; j++) {
+
+            let output = activations[last + 1][j];
+
+            let error = target[j] - output;
+
+            deltas[last][j] =
+                error * this.sigmoidDerivative(output);
+        }
+
+        // Calculate hidden layer deltas
+        for (let l = last - 1; l >= 0; l--) {
+
+            deltas[l] = [];
+
+            for (let j = 0; j < this.layers[l + 1]; j++) {
+
+                let error = 0;
+
+                for (let k = 0; k < this.layers[l + 2]; k++) {
+
+                    error += deltas[l + 1][k] *
+                             this.weights[l + 1][k][j];
+                }
+
+                deltas[l][j] =
+                    error *
+                    this.sigmoidDerivative(activations[l + 1][j]);
+            }
+        }
+
+        // Update weights and biases
+        for (let l = 0; l < this.weights.length; l++) {
+
+            for (let j = 0; j < this.weights[l].length; j++) {
+
+                this.biases[l][j] +=
+                    this.learningRate * deltas[l][j];
+
+                for (let i = 0; i < this.weights[l][j].length; i++) {
+
+                    this.weights[l][j][i] +=
+                        this.learningRate *
+                        deltas[l][j] *
+                        activations[l][i];
+                }
+            }
+        }
+    }
+
+    // Train the network
+    fit(data, epochs) {
+
+        for (let epoch = 0; epoch < epochs; epoch++) {
+
+            for (let sample of data) {
+                this.train(sample.input, sample.target);
+            }
+        }
+    }
+
+    // Predict output
+    predict(input) {
+
+        let result = this.forward(input);
+
+        return result[result.length - 1];
+    }
 }
 
-function sigmoidDerivative(x) {
-    return x * (1 - x);
-}
 
-let learningRate = 0.5;
+// Create neural network
+let network = new NeuralNetwork([2, 3, 3, 1], 0.5);
 
-// وزن‌های ورودی به لایه مخفی
-let w = [
-    [0.1, 0.2, 0.3],
-    [0.4, 0.5, 0.6]
-];
 
-let b = [0.1, 0.1, 0.1];
-
-// وزن‌های لایه مخفی به خروجی
-let wOut = [0.2, 0.3, 0.4];
-let bOut = 0.1;
-
+// Training dataset (XOR)
 let data = [
-    [0, 0, 0],
-    [0, 1, 1],
-    [1, 0, 1],
-    [1, 1, 0]
+    { input: [0, 0], target: [0] },
+    { input: [0, 1], target: [1] },
+    { input: [1, 0], target: [1] },
+    { input: [1, 1], target: [0] }
 ];
 
-function predict(x1, x2) {
-    let hidden = [];
 
-    for (let j = 0; j < 3; j++) {
-        let sum = x1 * w[0][j] + x2 * w[1][j] + b[j];
+// Train network
+network.fit(data, 50000);
 
-        hidden[j] = sigmoid(sum);
-    }
 
-    let sum = bOut;
+// Test network
+console.log("Training completed!");
 
-    for (let j = 0; j < 3; j++) {
-        sum += hidden[j] * wOut[j];
-    }
+for (let sample of data) {
 
-    return sigmoid(sum);
-}
+    let output = network.predict(sample.input);
 
-// آموزش
-for (let epoch = 0; epoch < 10000; epoch++) {
-
-    for (let item of data) {
-
-        let x1 = item[0];
-        let x2 = item[1];
-        let target = item[2];
-
-        let hidden = [];
-
-        for (let j = 0; j < 3; j++) {
-            hidden[j] = sigmoid(
-                x1 * w[0][j] +
-                x2 * w[1][j] +
-                b[j]
-            );
-        }
-
-        let output = sigmoid(
-            hidden[0] * wOut[0] +
-            hidden[1] * wOut[1] +
-            hidden[2] * wOut[2] +
-            bOut
-        );
-
-        // خطای خروجی
-        let error = target - output;
-
-        let outputDelta =
-            error * sigmoidDerivative(output);
-
-        // اصلاح وزن‌های خروجی
-        for (let j = 0; j < 3; j++) {
-            wOut[j] += learningRate *
-                       outputDelta * hidden[j];
-        }
-
-        bOut += learningRate * outputDelta;
-
-        // اصلاح وزن‌های لایه مخفی
-        for (let j = 0; j < 3; j++) {
-
-            let hiddenDelta =
-                sigmoidDerivative(hidden[j]) *
-                outputDelta * wOut[j];
-
-            w[0][j] += learningRate * hiddenDelta * x1;
-            w[1][j] += learningRate * hiddenDelta * x2;
-            b[j] += learningRate * hiddenDelta;
-        }
-    }
-}
-
-// تست
-for (let item of data) {
     console.log(
-        item[0],
-        item[1],
-        predict(item[0], item[1]).toFixed(3)
+        "Input:",
+        sample.input,
+        "Output:",
+        output[0].toFixed(4),
+        "Prediction:",
+        output[0] >= 0.5 ? 1 : 0
     );
 }
