@@ -30,6 +30,7 @@ class NeuralNetwork {
             this.weights.push(layerWeights);
             this.biases.push(layerBiases);
         }
+        console.log(this.weights);
     }
 
     // Activation function
@@ -46,9 +47,8 @@ class NeuralNetwork {
     forward(input) {
 
         let activations = [input];
-
         for (let l = 0; l < this.weights.length; l++) {
-
+            console.log(activations[l])
             let currentLayer = [];
 
             for (let j = 0; j < this.weights[l].length; j++) {
