@@ -167,11 +167,19 @@ let data = [
 // Train network
 network.fit(data, 50000);
 
+// Input data
+let in_data = [
+    { input: [1, 0], target: [1] },
+    { input: [0, 1], target: [1] },
+    { input: [1, 0], target: [0] },
+    { input: [0, 0], target: [0] },
+    { input: [1, 1], target: [0] }
+];
 
 // Test network
 console.log("Training completed!");
 
-for (let sample of data) {
+for (let sample of in_data) {
 
     let output = network.predict(sample.input);
 
@@ -179,7 +187,7 @@ for (let sample of data) {
         "Input:",
         sample.input,
         "Output:",
-        output[0].toFixed(4),
+        output[0].toFixed(3),
         "Prediction:",
         output[0] >= 0.5 ? 1 : 0
     );
